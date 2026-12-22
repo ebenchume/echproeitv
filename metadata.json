@@ -1,0 +1,6 @@
+{
+  "name": "echpro ei tv",
+  "description": "Televisão digital da cidade da Maxixe, província de Inhambane, Moçambique. Transmissões em directo, reportagens, notícias locais e participação comunitária.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

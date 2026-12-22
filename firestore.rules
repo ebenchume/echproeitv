@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Bloqueio por defeito
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['Política', 'Sociedade', 'Economia', 'Desporto', 'Cultura', 'Educação', 'Saúde'];
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['type', 'name', 'message', 'status', 'createdAt'])
+        && data.keys().hasOnly(['type', 'name', 'phone', 'email', 'location', 'message', 'status', 'createdAt'])
+        && data.type in ['Denúncia', 'Sugestão', 'Aviso', 'Publicidade']
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status == 'novo'
+        && data.createdAt == request.time
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('location' in data) || (data.location is string && data.location.size() <= 120));
+    }
+
+    // Lista de administradores (apenas gerida pela consola do Firebase)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Estado em directo (leitura pública, escrita apenas administrador)
+    match /settings/live {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Reportagens em vídeo (leitura pública, escrita apenas administrador)
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(videoId) && isValidCategory(request.resource.data.category);
+      allow delete: if isAdmin() && isValidId(videoId);
+    }
+
+    // Notícias (leitura pública, escrita apenas administrador)
+    match /news/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(articleId) && isValidCategory(request.resource.data.category);
+      allow delete: if isAdmin() && isValidId(articleId);
+    }
+
+    // Programação semanal (leitura pública, escrita apenas administrador)
+    match /schedule/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(itemId);
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // Publicidade (leitura pública dos anúncios activos, escrita apenas administrador)
+    match /ads/{adId} {
+      allow get: if isValidId(adId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create, update: if isAdmin() && isValidId(adId);
+      allow delete: if isAdmin() && isValidId(adId);
+    }
+
+    // Mensagens do público (envio público validado, leitura e gestão apenas administrador)
+    match /messages/{messageId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidMessage(request.resource.data);
+      allow update: if isAdmin() && isValidId(messageId);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+  }
+}

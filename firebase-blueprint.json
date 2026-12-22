@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "LiveState": {
+      "title": "LiveState",
+      "description": "Estado actual da transmissão em directo da echpro ei tv.",
+      "type": "object",
+      "properties": {
+        "isLive": { "type": "boolean" },
+        "activePlatform": { "type": "string", "enum": ["youtube", "facebook"] },
+        "youtubeUrl": { "type": "string", "maxLength": 500 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 600 },
+        "nextProgramTitle": { "type": "string", "maxLength": 160 },
+        "nextProgramTime": { "type": "string", "maxLength": 80 },
+        "nextProgramHost": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isLive", "activePlatform", "title", "updatedAt"]
+    },
+    "VideoReport": {
+      "title": "VideoReport",
+      "description": "Reportagem em vídeo incorporada do YouTube ou Facebook.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["Política", "Sociedade", "Economia", "Desporto", "Cultura", "Educação", "Saúde"] },
+        "platform": { "type": "string", "enum": ["youtube", "facebook"] },
+        "url": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "date": { "type": "string", "maxLength": 32 },
+        "duration": { "type": "string", "maxLength": 16 },
+        "featured": { "type": "boolean" },
+        "views": { "type": "number" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "platform", "url", "date", "createdAt"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Artigo curto de notícias locais de Maxixe e Inhambane.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "content": { "type": "string", "maxLength": 6000 },
+        "category": { "type": "string", "enum": ["Política", "Sociedade", "Economia", "Desporto", "Cultura", "Educação", "Saúde"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "author": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 32 },
+        "readTime": { "type": "string", "maxLength": 24 },
+        "breaking": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "summary", "content", "category", "author", "date", "createdAt"]
+    },
+    "ScheduleItem": {
+      "title": "ScheduleItem",
+      "description": "Programa da grelha semanal.",
+      "type": "object",
+      "properties": {
+        "day": { "type": "string", "enum": ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] },
+        "startTime": { "type": "string", "maxLength": 10 },
+        "endTime": { "type": "string", "maxLength": 10 },
+        "programName": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "host": { "type": "string", "maxLength": 120 },
+        "isSample": { "type": "boolean" }
+      },
+      "required": ["day", "startTime", "endTime", "programName"]
+    },
+    "AdSlot": {
+      "title": "AdSlot",
+      "description": "Espaço publicitário de anunciantes locais.",
+      "type": "object",
+      "properties": {
+        "advertiserName": { "type": "string", "maxLength": 140 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "placement": { "type": "string", "enum": ["banner", "lateral"] },
+        "active": { "type": "boolean" },
+        "isSample": { "type": "boolean" }
+      },
+      "required": ["advertiserName", "tagline", "active"]
+    },
+    "PublicMessage": {
+      "title": "PublicMessage",
+      "description": "Denúncia, sugestão, aviso ou pedido de publicidade enviado pelo público.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["Denúncia", "Sugestão", "Aviso", "Publicidade"] },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["novo", "lido", "arquivado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "name", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/live": {
+      "schema": { "$ref": "#/entities/LiveState" },
+      "description": "Estado da transmissão em directo."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoReport" },
+      "description": "Reportagens em vídeo do YouTube e Facebook."
+    },
+    "/news/{articleId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Artigos de notícias locais e última hora."
+    },
+    "/schedule/{itemId}": {
+      "schema": { "$ref": "#/entities/ScheduleItem" },
+      "description": "Programação semanal."
+    },
+    "/ads/{adId}": {
+      "schema": { "$ref": "#/entities/AdSlot" },
+      "description": "Anúncios e espaços publicitários."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/PublicMessage" },
+      "description": "Mensagens enviadas pelo público (leitura restrita a administradores)."
+    }
+  }
+}
