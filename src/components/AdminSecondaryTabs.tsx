@@ -281,40 +281,48 @@ export function AdminAdsTab({ ads, onSave, onDelete }: AdminAdsTabProps) {
       </form>
 
       <div className="divide-y divide-slate-200 dark:divide-slate-800 border-t border-slate-200 dark:border-slate-800">
-        {ads.map((ad) => (
-          <div key={ad.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-bold text-navy-900 dark:text-white">{ad.advertiserName}</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                {ad.tagline} · {ad.active ? 'Activo' : 'Inactivo'}
-              </p>
+        {ads.map((ad) => {
+          const impressions = ad.impressions || 0;
+          const clicks = ad.clicks || 0;
+          const ctr = impressions > 0 ? ((clicks / impressions) * 100).toFixed(1) : '0.0';
+          return (
+            <div key={ad.id} className="py-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-navy-900 dark:text-white">{ad.advertiserName}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  {ad.tagline} · {ad.active ? 'Activo' : 'Inactivo'}
+                </p>
+                <p className="mt-1.5 text-xs font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  {impressions.toLocaleString('pt-MZ')} visualizações · {clicks.toLocaleString('pt-MZ')} cliques · CTR {ctr}%
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void onSave({ active: !ad.active }, ad.id)}
+                  className="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  {ad.active ? 'Ocultar' : 'Activar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startEdit(ad)}
+                  className="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                >
+                  Editar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void onDelete(ad.id)}
+                  className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded cursor-pointer"
+                  aria-label="Eliminar anúncio"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void onSave({ active: !ad.active }, ad.id)}
-                className="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                {ad.active ? 'Ocultar' : 'Activar'}
-              </button>
-              <button
-                type="button"
-                onClick={() => startEdit(ad)}
-                className="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                onClick={() => void onDelete(ad.id)}
-                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded cursor-pointer"
-                aria-label="Eliminar anúncio"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

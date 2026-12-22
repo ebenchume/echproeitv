@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Menu, Moon, Radio, ShieldCheck, Sun, X } from 'lucide-react';
+import { Menu, Moon, Radio, ShieldCheck, SignalLow, Sun, X } from 'lucide-react';
+import { useDataSaver } from '../context/DataSaverContext';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   isLive: boolean;
@@ -28,6 +30,7 @@ export function Header({
   onNavigateHome,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { dataSaver, toggleDataSaver } = useDataSaver();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-navy-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
@@ -47,6 +50,21 @@ export function Header({
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleDataSaver}
+            aria-pressed={dataSaver}
+            className={`inline-flex items-center justify-center w-9 h-9 rounded border transition-colors cursor-pointer ${
+              dataSaver
+                ? 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+            aria-label={dataSaver ? 'Desactivar poupança de dados' : 'Activar poupança de dados'}
+            title={dataSaver ? 'Poupança de dados activa' : 'Poupança de dados'}
+          >
+            <SignalLow className="w-4 h-4" />
+          </button>
+
           <button
             type="button"
             onClick={onToggleDark}
@@ -97,13 +115,23 @@ export function Header({
                 {item.label}
               </a>
             ))}
+            <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 px-2">
+              <button
+                type="button"
+                onClick={toggleDataSaver}
+                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 cursor-pointer"
+              >
+                {dataSaver ? 'Poupança de dados: Activa' : 'Poupança de dados: Desactiva'}
+              </button>
+              <PWAInstallButton compact />
+            </div>
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onOpenAdmin();
               }}
-              className="mt-2 py-2.5 px-2 flex items-center gap-2 text-sm font-semibold text-navy-900 dark:text-slate-200 border-t border-slate-200 dark:border-slate-800 text-left cursor-pointer"
+              className="mt-1 py-2.5 px-2 flex items-center gap-2 text-sm font-semibold text-navy-900 dark:text-slate-200 border-t border-slate-200 dark:border-slate-800 text-left cursor-pointer"
             >
               <ShieldCheck className="w-4 h-4 text-red-600" aria-hidden="true" />
               <span>Painel de Administração</span>

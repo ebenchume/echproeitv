@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { CalendarClock, ExternalLink, Play, Radio, Tv } from 'lucide-react';
+import { CalendarClock, ExternalLink, Play, Radio, SignalLow, Tv } from 'lucide-react';
+import { useDataSaver } from '../context/DataSaverContext';
 import { buildSafeHref, getStaticEmbedUrl } from '../lib/videoEmbed';
 import type { LiveState, VideoPlatform, VideoReport } from '../types/tv';
 import { MediaImage } from './MediaImage';
+import { PWAInstallButton } from './PWAInstallButton';
 import { ShareBar } from './ShareBar';
 
 interface LiveAndHeroSectionProps {
@@ -20,6 +22,8 @@ export function LiveAndHeroSection({
 }: LiveAndHeroSectionProps) {
   const [selectedPlatform, setSelectedPlatform] = useState<VideoPlatform>(live.activePlatform);
   const [heroPlayerLoaded, setHeroPlayerLoaded] = useState(false);
+  const [liveIframeAllowed, setLiveIframeAllowed] = useState(false);
+  const { dataSaver } = useDataSaver();
 
   const activeLiveUrl = selectedPlatform === 'youtube' ? live.youtubeUrl : live.facebookUrl;
   const liveEmbedUrl = live.isLive ? getStaticEmbedUrl(activeLiveUrl, selectedPlatform) : null;
@@ -166,12 +170,13 @@ export function LiveAndHeroSection({
                 >
                   Explorar reportagens
                 </a>
-                <div className="pt-2">
+                <div className="flex items-center justify-between gap-2 pt-2">
                   <ShareBar
                     title={live.isLive ? live.title : featuredVideo?.title || 'echpro ei tv'}
                     url={heroShareUrl}
                     compact
                   />
+                  <PWAInstallButton compact inverted />
                 </div>
               </div>
             </div>
@@ -221,16 +226,36 @@ export function LiveAndHeroSection({
 
           <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900">
             {live.isLive && liveEmbedUrl ? (
-              <div className="aspect-video w-full bg-black">
-                <iframe
-                  src={liveEmbedUrl}
-                  title={`Transmissão em directo (${selectedPlatform}) — echpro ei tv`}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              </div>
+              dataSaver && !liveIframeAllowed ? (
+                <div className="py-16 px-6 text-center bg-navy-900 text-white">
+                  <SignalLow className="w-9 h-9 mx-auto text-emerald-400 mb-3" aria-hidden="true" />
+                  <h3 className="font-display text-2xl font-bold">
+                    Poupança de dados activa
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-300 max-w-md mx-auto">
+                    A emissão em directo está pausada para poupar os seus dados móveis. Toque abaixo quando quiser assistir.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setLiveIframeAllowed(true)}
+                    className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wide cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>Carregar emissão agora</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="aspect-video w-full bg-black">
+                  <iframe
+                    src={liveEmbedUrl}
+                    title={`Transmissão em directo (${selectedPlatform}) — echpro ei tv`}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                </div>
+              )
             ) : (
               <div className="py-16 px-6 text-center bg-navy-900/5 dark:bg-navy-950/60">
                 <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-navy-900 text-white dark:bg-navy-800 mb-4">

@@ -1,6 +1,9 @@
-import { Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, MapPin, MessageCircle, Phone, ShieldCheck, SignalLow } from 'lucide-react';
+import { useDataSaver } from '../context/DataSaverContext';
 import { BrandLogo } from './BrandLogo';
 import { MediaImage } from './MediaImage';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AboutContactFooterProps {
   onOpenAdmin: () => void;
@@ -30,6 +33,9 @@ const TEAM_MEMBERS = [
 ];
 
 export function AboutContactFooter({ onOpenAdmin }: AboutContactFooterProps) {
+  const { dataSaver } = useDataSaver();
+  const [mapLoaded, setMapLoaded] = useState(false);
+
   return (
     <>
       {/* 9. SOBRE */}
@@ -194,13 +200,32 @@ export function AboutContactFooter({ onOpenAdmin }: AboutContactFooterProps) {
 
             <div className="lg:col-span-7">
               <div className="h-80 lg:h-full min-h-[300px] w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-navy-950">
-                <iframe
-                  title="Mapa da cidade da Maxixe, província de Inhambane, Moçambique"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=35.3100%2C-23.8900%2C35.3900%2C-23.8350&layer=mapnik&marker=-23.8626%2C35.3490"
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                {dataSaver && !mapLoaded ? (
+                  <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center bg-navy-900/5 dark:bg-navy-950">
+                    <SignalLow className="w-8 h-8 text-emerald-600 dark:text-emerald-400 mb-2" aria-hidden="true" />
+                    <p className="text-sm font-bold text-navy-900 dark:text-white">
+                      Cidade da Maxixe, Inhambane
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 font-mono mt-1">
+                      -23.8626, 35.3490
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setMapLoaded(true)}
+                      className="mt-4 px-4 py-2 rounded bg-navy-900 dark:bg-red-600 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Carregar mapa interactivo
+                    </button>
+                  </div>
+                ) : (
+                  <iframe
+                    title="Mapa da cidade da Maxixe, província de Inhambane, Moçambique"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=35.3100%2C-23.8900%2C35.3900%2C-23.8350&layer=mapnik&marker=-23.8626%2C35.3490"
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -222,6 +247,7 @@ export function AboutContactFooter({ onOpenAdmin }: AboutContactFooterProps) {
             <a href="#reportagens" className="hover:text-white transition-colors">Reportagens</a>
             <a href="#noticias" className="hover:text-white transition-colors">Notícias</a>
             <a href="#programacao" className="hover:text-white transition-colors">Programação</a>
+            <PWAInstallButton compact inverted />
             <button
               type="button"
               onClick={onOpenAdmin}

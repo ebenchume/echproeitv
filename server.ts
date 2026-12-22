@@ -69,7 +69,13 @@ function ensureDbFile(): EchproDatabase {
   }
   try {
     const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    return JSON.parse(raw) as EchproDatabase;
+    const parsed = JSON.parse(raw) as EchproDatabase;
+    parsed.ads = (parsed.ads || []).map((ad) => ({
+      ...ad,
+      impressions: typeof ad.impressions === 'number' ? ad.impressions : 0,
+      clicks: typeof ad.clicks === 'number' ? ad.clicks : 0,
+    }));
+    return parsed;
   } catch {
     const initial = createInitialSeedData();
     saveDb(initial);
@@ -292,6 +298,34 @@ app.post('/api/public/videos/:id/view', (req, res) => {
     saveDb(db);
   }
   res.json({ views: video.views });
+});
+
+app.post('/api/public/ads/:id/impression', (req, res) => {
+  const ad = db.ads.find((a) => a.id === req.params.id && a.active);
+  if (!ad) {
+    res.status(404).json({ error: 'Anúncio não encontrado.' });
+    return;
+  }
+  const ip = getClientIp(req);
+  if (checkRateLimit(`adimp:${ip}:${ad.id}`, 10, 60_000)) {
+    ad.impressions = (ad.impressions || 0) + 1;
+    saveDb(db);
+  }
+  res.json({ impressions: ad.impressions });
+});
+
+app.post('/api/public/ads/:id/click', (req, res) => {
+  const ad = db.ads.find((a) => a.id === req.params.id && a.active);
+  if (!ad) {
+    res.status(404).json({ error: 'Anúncio não encontrado.' });
+    return;
+  }
+  const ip = getClientIp(req);
+  if (checkRateLimit(`adclk:${ip}:${ad.id}`, 10, 60_000)) {
+    ad.clicks = (ad.clicks || 0) + 1;
+    saveDb(db);
+  }
+  res.json({ clicks: ad.clicks });
 });
 
 app.get('/api/challenge', (_req, res) => {
@@ -785,6 +819,8 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     targetUrl: targetUrl || '#participacao',
     placement: body.placement === 'lateral' ? 'lateral' : 'banner',
     active: body.active !== undefined ? Boolean(body.active) : true,
+    impressions: 0,
+    clicks: 0,
     isSample: false,
   };
   db.ads.unshift(ad);

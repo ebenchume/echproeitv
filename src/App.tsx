@@ -5,8 +5,10 @@ import { AdsAndParticipationSection } from './components/AdsAndParticipationSect
 import { Header } from './components/Header';
 import { LiveAndHeroSection } from './components/LiveAndHeroSection';
 import { NewsSection } from './components/NewsSection';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ScheduleSection } from './components/ScheduleSection';
 import { VideosSection } from './components/VideosSection';
+import { DataSaverProvider } from './context/DataSaverContext';
 import type { NewsArticle, PublicSiteData, VideoReport } from './types/tv';
 
 const EMPTY_SITE: PublicSiteData = {
@@ -176,55 +178,59 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-navy-950 text-slate-900 dark:text-slate-100">
-      <Header
-        isLive={siteData.live.isLive}
-        darkMode={darkMode}
-        onToggleDark={() => setDarkMode((prev) => !prev)}
-        onOpenAdmin={() => setAdminOpen(true)}
-        onNavigateHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      />
+    <DataSaverProvider>
+      <div className="min-h-screen bg-white dark:bg-navy-950 text-slate-900 dark:text-slate-100">
+        <Header
+          isLive={siteData.live.isLive}
+          darkMode={darkMode}
+          onToggleDark={() => setDarkMode((prev) => !prev)}
+          onOpenAdmin={() => setAdminOpen(true)}
+          onNavigateHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        />
 
-      {loadError && (
-        <div className="bg-red-50 dark:bg-red-950/60 border-b border-red-200 dark:border-red-900 px-4 py-3 text-center text-sm text-red-900 dark:text-red-200">
-          {loadError}
-        </div>
-      )}
-
-      <main>
-        {loading ? (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center text-sm text-slate-500 dark:text-slate-400">
-            A carregar a emissão da echpro ei tv...
+        {loadError && (
+          <div className="bg-red-50 dark:bg-red-950/60 border-b border-red-200 dark:border-red-900 px-4 py-3 text-center text-sm text-red-900 dark:text-red-200">
+            {loadError}
           </div>
-        ) : (
-          <>
-            <LiveAndHeroSection
-              live={siteData.live}
-              featuredVideo={featuredVideo}
-              onPlayVideo={handleSelectVideo}
-              totalVisits={siteData.stats.totalVisits}
-            />
-
-            <VideosSection
-              videos={siteData.videos}
-              activeVideo={activeVideo}
-              onSelectVideo={handleSelectVideo}
-            />
-
-            <NewsSection
-              news={siteData.news}
-              activeArticle={activeArticle}
-              onSelectArticle={handleSelectArticle}
-            />
-
-            <ScheduleSection schedule={siteData.schedule} />
-
-            <AdsAndParticipationSection ads={siteData.ads} />
-
-            <AboutContactFooter onOpenAdmin={() => setAdminOpen(true)} />
-          </>
         )}
-      </main>
-    </div>
+
+        <main>
+          {loading ? (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 text-center text-sm text-slate-500 dark:text-slate-400">
+              A carregar a emissão da echpro ei tv...
+            </div>
+          ) : (
+            <>
+              <LiveAndHeroSection
+                live={siteData.live}
+                featuredVideo={featuredVideo}
+                onPlayVideo={handleSelectVideo}
+                totalVisits={siteData.stats.totalVisits}
+              />
+
+              <VideosSection
+                videos={siteData.videos}
+                activeVideo={activeVideo}
+                onSelectVideo={handleSelectVideo}
+              />
+
+              <NewsSection
+                news={siteData.news}
+                activeArticle={activeArticle}
+                onSelectArticle={handleSelectArticle}
+              />
+
+              <ScheduleSection schedule={siteData.schedule} />
+
+              <AdsAndParticipationSection ads={siteData.ads} />
+
+              <AboutContactFooter onOpenAdmin={() => setAdminOpen(true)} />
+            </>
+          )}
+        </main>
+
+        <OfflineIndicator />
+      </div>
+    </DataSaverProvider>
   );
 }

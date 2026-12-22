@@ -44,6 +44,28 @@ export function AdsAndParticipationSection({ ads }: AdsAndParticipationSectionPr
     void loadChallenge();
   }, []);
 
+  useEffect(() => {
+    ads.forEach((ad) => {
+      const key = `echpro-ad-imp-${ad.id}`;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+      } catch {
+        // Ignorar se sessionStorage falhar
+      }
+      void fetch(`/api/public/ads/${encodeURIComponent(ad.id)}/impression`, {
+        method: 'POST',
+      }).catch(() => undefined);
+    });
+  }, [ads]);
+
+  function trackAdClick(adId: string) {
+    void fetch(`/api/public/ads/${encodeURIComponent(adId)}/click`, {
+      method: 'POST',
+      keepalive: true,
+    }).catch(() => undefined);
+  }
+
   function jumpToAdvertise() {
     setType('Publicidade');
     const target = document.getElementById('participacao');
@@ -161,10 +183,15 @@ export function AdsAndParticipationSection({ ads }: AdsAndParticipationSectionPr
                     </span>
                     <a
                       href={ad.targetUrl === '#participacao' ? '#participacao' : buildSafeHref(ad.targetUrl)}
-                      onClick={ad.targetUrl === '#participacao' ? (e) => {
-                        e.preventDefault();
-                        jumpToAdvertise();
-                      } : undefined}
+                      target={ad.targetUrl === '#participacao' ? undefined : '_blank'}
+                      rel={ad.targetUrl === '#participacao' ? undefined : 'noopener noreferrer'}
+                      onClick={(e) => {
+                        trackAdClick(ad.id);
+                        if (ad.targetUrl === '#participacao') {
+                          e.preventDefault();
+                          jumpToAdvertise();
+                        }
+                      }}
                       className="font-semibold text-navy-900 dark:text-white underline hover:text-red-600 dark:hover:text-red-400"
                     >
                       Saber mais

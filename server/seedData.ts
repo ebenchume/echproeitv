@@ -397,6 +397,8 @@ export function createInitialSeedData(): EchproDatabase {
       targetUrl: '#participacao',
       placement: 'banner',
       active: true,
+      impressions: 240,
+      clicks: 18,
       isSample: true,
     },
     {
@@ -410,6 +412,8 @@ export function createInitialSeedData(): EchproDatabase {
       targetUrl: '#participacao',
       placement: 'lateral',
       active: true,
+      impressions: 185,
+      clicks: 11,
       isSample: true,
     },
   ];

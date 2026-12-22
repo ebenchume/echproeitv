@@ -571,10 +571,16 @@ export function AdminPanel({ onBackToSite, onDataChanged }: AdminPanelProps) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
                   { label: 'Total de visitas', value: overview.stats.totalVisits.toLocaleString('pt-MZ') },
                   { label: 'Visitas hoje', value: overview.stats.todayVisits.toLocaleString('pt-MZ') },
+                  {
+                    label: 'Cliques em anúncios',
+                    value: overview.ads
+                      .reduce((sum, ad) => sum + (ad.clicks || 0), 0)
+                      .toLocaleString('pt-MZ'),
+                  },
                   { label: 'Reportagens / Notícias', value: `${overview.videos.length} / ${overview.news.length}` },
                   { label: 'Mensagens por ler', value: String(unreadCount) },
                 ].map((kpi) => (

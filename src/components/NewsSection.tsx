@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ArrowRight, X } from 'lucide-react';
+import { useDataSaver } from '../context/DataSaverContext';
 import type { NewsArticle } from '../types/tv';
 import { MediaImage } from './MediaImage';
 import { ShareBar } from './ShareBar';
@@ -11,6 +12,7 @@ interface NewsSectionProps {
 }
 
 export function NewsSection({ news, activeArticle, onSelectArticle }: NewsSectionProps) {
+  const { dataSaver } = useDataSaver();
   const breakingItems = useMemo(() => {
     const marked = news.filter((item) => item.breaking);
     return marked.length > 0 ? marked : news.slice(0, 3);
@@ -30,7 +32,13 @@ export function NewsSection({ news, activeArticle, onSelectArticle }: NewsSectio
               Última Hora
             </div>
             <div className="overflow-hidden flex-1 py-2.5 relative">
-              <div className="animate-ticker flex items-center gap-10 px-4">
+              <div
+                className={
+                  dataSaver
+                    ? 'flex items-center gap-6 px-4 overflow-x-auto'
+                    : 'animate-ticker flex items-center gap-10 px-4'
+                }
+              >
                 {[...breakingItems, ...breakingItems].map((item, idx) => (
                   <button
                     key={`${item.id}-${idx}`}

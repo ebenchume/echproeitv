@@ -87,6 +87,8 @@ export interface AdSlot {
   targetUrl: string;
   placement: 'banner' | 'lateral';
   active: boolean;
+  impressions: number;
+  clicks: number;
   isSample: boolean;
 }
 
